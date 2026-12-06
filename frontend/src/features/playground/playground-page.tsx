@@ -720,6 +720,8 @@ export function PlaygroundPage({ openRequest, agentRequest, onSessionId, onSaved
     return () => { alive = false; };
   }, []);
 
+  // undefined = not asked yet, null = no VW_DEFAULT_MODEL configured.
+  const defaultModelRef = useRef<string | null | undefined>(undefined);
   const loadModels = useCallback(async () => {
     // The runtime knows the single ACTIVE model. MLX's /v1/models lists several,
     // so it's NOT a reliable source — trust the runtime when it manages the
@@ -733,9 +735,20 @@ export function PlaygroundPage({ openRequest, agentRequest, onSessionId, onSaved
         return;
       }
     } catch { /* not managed / endpoint missing → fall back */ }
+    // External upstream. VW_DEFAULT_MODEL (static server config, fetched once) wins:
+    // a multi-model upstream such as a llama.cpp router lists every model it could
+    // load, and the request's model decides which one it loads.
+    if (defaultModelRef.current === undefined) {
+      try {
+        const info = await apiJson<{ defaultModel: string | null }>("/api/gateway/info");
+        defaultModelRef.current = info.defaultModel || null;
+      } catch { /* leave unset → retry on the next poll */ }
+    }
     try {
-      const data = await (await authFetch("/v1/models")).json();
-      const id = data?.data?.[0]?.id ?? "";
+      const data = defaultModelRef.current
+        ? null
+        : await (await authFetch("/v1/models")).json();
+      const id = defaultModelRef.current || (data?.data?.[0]?.id ?? "");
       setModel(id);
       setModelLabel(id ? prettyModel(id) : "");
       setCtxWindow(null); // external upstream — window size unknown
