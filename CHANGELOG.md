@@ -54,6 +54,9 @@ All notable changes to Virtual Worker are recorded here. The format follows
 
 ### Fixed
 
+- Chat: with your own multi-model upstream (`VW_UPSTREAM_URL` pointing at, say, a
+  llama.cpp router), Chat now requests `VW_DEFAULT_MODEL` when it is set. It used to
+  request the first model the upstream listed, so the router loaded that one instead.
 - Tests: the suite ran against the developer's real data dir and model port. Runtime
   tests wrote into the real `llama-server.log`, deleted `llama-server.json`, and a
   forced start killed the live model server on port 8080 mid-answer.

@@ -541,6 +541,7 @@ Step-by-step markdown the agent follows…`}</Pre>
       <P><Term>Model resolution</Term> picks which local model handles a request, first match wins: an entry in <Code>VW_MODEL_MAP</Code> → <Code>VW_DEFAULT_MODEL</Code> → the runtime's active model → the first model the upstream lists → the requested name unchanged.</P>
       <Pre>{`export VW_MODEL_MAP='{"claude-3-5-sonnet-20241022":"local-qwen","gpt-4o":"local-qwen"}'
 export VW_DEFAULT_MODEL="local-qwen"`}</Pre>
+      <P>With your own multi-model upstream (for example a llama.cpp router that lists every model it can load), set <Code>VW_DEFAULT_MODEL</Code> to the one to use: Chat and the agents then request that model. Without it they use the first model the upstream lists.</P>
       <P>Every call through the gateway is captured into <Term>Debug</Term> — so this is also how you get real traffic to inspect.</P>
     </>
   ),
